@@ -351,6 +351,8 @@ Heatmap: `/lustre/isaac24/proj/UTK0505/bnsoh/test4/results/7_heatmap/top50_DE_ge
 
 ![Top 50 DE genes heatmap](images/top50_DE_genes_heatmap.png)
 
+The three 0h and three 3h replicates cluster cleanly by time point. Of the top 50 DE genes, 49 are up at 3h and 1 (AT1G04770) is down, with replicates agreeing in each group.
+
 
 ## Step 8: COR and CBF Genes
 
@@ -391,14 +393,14 @@ COR/CBF table: `/lustre/isaac24/proj/UTK0505/bnsoh/test4/results/8_cold_genes/CO
 
 ## Reflection
 
-### 1. Within your list of top DEGs, what is the log 2 fold expression between normal and cold stress for COR and CBF? (See figure 9 in the paper) Are the COR and CBF up or down regulated in the cold stressed samples?
+### 1. Within your list of top DEGs, what is the log 2 fold expression between normal and cold stress for COR and CBF? (See figure 9 in the paper) Are the COR and CBF up or down regulated in the cold stressed samples? (To answer, look at the top 200 DEGs, not just the top 20. You can check your output csv file.)
 
 Answer: All of the CBF and COR genes are upregulated at 3h of cold stress in the Step 8 table. The three CBF genes have the largest log2 fold changes, with CBF1 at 9.39, CBF2 at 9.50 as our top DE gene, and CBF3 at 9.64. The COR genes also went up, with COR15B at 3.94, COR47 at 2.22, COR78 at 1.85, COR15A at 1.55, and COR6.6 at 1.05. COR413 went up by 0.57, which is below our log2FC cutoff of 1. This matches Figure 9 in the paper, where cold stress turns on CBFs and other COR genes.
 
 
-### 2. Walk through your mapping QC and featureCounts output. What fraction of reads mapped uniquely? What percent of reads are unmapped, multimapping and no feature? What do each of these categories mean? Is anything in those numbers a red flag, and how would you know?
+### 2. Walk through your mapping QC and featureCounts output. From STAR, what fraction of reads mapped uniquely, unmapped, and multimapped? Is anything in those numbers a red flag, and how would you know? For featureCounts, what percent of reads have features (assigned), unassigned due to multimapping, unassigned due to lack of a feature, and unassigned due to ambiguity? What do each of these categories mean? Is anything in those numbers a red flag, and how would you know?
 
-Answer: Across all six samples, STAR mapped 98.4 to 98.6% of reads uniquely, 1.0 to 1.2% to multiple places, and left 0.4 to 0.5% unmapped. In featureCounts, 96.2 to 96.5% of reads were assigned to genes, 2.5 to 2.8% were unassigned because of multimapping, and 0.5 to 0.7% had no feature. Unique means a read matched one spot in the genome. Multimapping means it matched multiple places equally well, like repeats. Unmapped means it could not align to the reference. No feature means it mapped to the genome outside any annotated gene. Nothing here is a red flag because the numbers are high and consistent across every sample. A red flag would be low unique mapping, a lot of unmapped or no-feature reads from contamination or a wrong reference, or one sample looking very different from the rest.
+Answer: Across all six samples, STAR mapped 98.4 to 98.6% of reads uniquely, 1.0 to 1.2% to multiple places, and left 0.4 to 0.5% unmapped. In featureCounts, 96.2 to 96.5% of reads were assigned to genes, 2.5 to 2.8% were unassigned because of multimapping, 0.5 to 0.7% had no feature, and 0.26 to 0.28% were ambiguous. Unique means a read matched one spot in the genome. Multimapping means it matched multiple places equally well, like repeats. Unmapped means it could not align to the reference. No feature means it mapped to the genome outside any annotated gene. Ambiguous means a read overlapped two or more genes, so it could not be assigned to one. Nothing here is a red flag because the numbers are high and consistent across every sample. A red flag would be low unique mapping, a lot of unmapped or no-feature reads from contamination or a wrong reference, or one sample looking very different from the rest.
 
 
 ### 3. Look at your PCA or sample-distance plot. Do the samples group by treatment? If a replicate misbehaves in an RNASeq analysis, what would you do about it in a real project and what are the consequences of dropping it?
