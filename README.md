@@ -31,7 +31,7 @@ Course materials: https://github.com/ryandkuster/EPP_575_RNA_26/wiki
 
 ## Setup
 
-Description: 
+Description: Create the project folders, symlink the raw reads and the TAIR10 genome and annotation into `data/`, and make the sample table.
 
 ```bash
 #!/usr/bin/env bash
@@ -80,7 +80,7 @@ Rscript scripts/08_cold_genes.R > logs/08_cold_genes.log 2>&1
 
 ### Commands
 
-Description: 
+Description: Run FastQC and MultiQC on the raw reads to check read quality before trimming.
 
 ```bash
 #!/usr/bin/env bash
@@ -101,7 +101,7 @@ MultiQC report: `/lustre/isaac24/proj/UTK0505/bnsoh/test4/results/1_qc_raw/multi
 
 ### Commands
 
-Description:
+Description: Trim adapters, poly-G tails, and low-quality bases with fastp, then rerun FastQC and MultiQC to check the trimmed reads.
 
 ```bash
 #!/usr/bin/env bash
@@ -138,7 +138,7 @@ MultiQC report: `/lustre/isaac24/proj/UTK0505/bnsoh/test4/results/2_trimmed/mult
 
 ### Commands
 
-Description:
+Description: Build a STAR index from the TAIR10 genome and annotation so STAR knows where genes and splice junctions are.
 
 ```bash
 #!/usr/bin/env bash
@@ -163,7 +163,7 @@ Index: `/lustre/isaac24/proj/UTK0505/bnsoh/test4/results/3_star_index`
 
 ### Commands
 
-Description:
+Description: Map the trimmed reads to the genome with STAR, index the sorted BAMs, and collect mapping stats with samtools and MultiQC.
 
 ```bash
 #!/usr/bin/env bash
@@ -204,7 +204,7 @@ MultiQC report: `/lustre/isaac24/proj/UTK0505/bnsoh/test4/results/4_mapping/mult
 
 ### Commands
 
-Description:
+Description: Count reads per gene with featureCounts to build the counts table for DESeq2, and combine the mapping and counting stats with MultiQC.
 
 ```bash
 #!/usr/bin/env bash
@@ -248,7 +248,7 @@ MultiQC report (STAR + featureCounts): `/lustre/isaac24/proj/UTK0505/bnsoh/test4
 
 ### Commands
 
-Description:
+Description: Run DESeq2 to find genes that change between 0h and 3h, and make PCA and MA plots to check the results.
 
 ```r
 library(DESeq2)
@@ -329,7 +329,7 @@ MA plot (`/lustre/isaac24/proj/UTK0505/bnsoh/test4/results/6_deseq2/MA_plot.png`
 
 ### Commands
 
-Description:
+Description: Plot a heatmap of the top 50 significant genes to see if replicates agree and samples cluster by time point.
 
 ```r
 library(DESeq2)
@@ -356,7 +356,7 @@ Heatmap: `/lustre/isaac24/proj/UTK0505/bnsoh/test4/results/7_heatmap/top50_DE_ge
 
 ### Commands
 
-Description:
+Description: Pull the CBF and COR cold-response genes from the DESeq2 results to check how much they changed under cold stress.
 
 ```r
 setwd("results")
@@ -393,22 +393,22 @@ COR/CBF table: `/lustre/isaac24/proj/UTK0505/bnsoh/test4/results/8_cold_genes/CO
 
 ### 1. Within your list of top DEGs, what is the log 2 fold expression between normal and cold stress for COR and CBF? (See figure 9 in the paper) Are the COR and CBF up or down regulated in the cold stressed samples?
 
-Answer:
+Answer: All of the CBF and COR genes are upregulated at 3h of cold stress in the Step 8 table. The three CBF genes have the largest log2 fold changes, with CBF1 at 9.39, CBF2 at 9.50 as our top DE gene, and CBF3 at 9.64. The COR genes also went up, with COR15B at 3.94, COR47 at 2.22, COR78 at 1.85, COR15A at 1.55, and COR6.6 at 1.05. COR413 went up by 0.57, which is below our log2FC cutoff of 1. This matches Figure 9 in the paper, where cold stress turns on CBFs and other COR genes.
 
 
 ### 2. Walk through your mapping QC and featureCounts output. What fraction of reads mapped uniquely? What percent of reads are unmapped, multimapping and no feature? What do each of these categories mean? Is anything in those numbers a red flag, and how would you know?
 
-Answer:
+Answer: Across all six samples, STAR mapped 98.4 to 98.6% of reads uniquely, 1.0 to 1.2% to multiple places, and left 0.4 to 0.5% unmapped. In featureCounts, 96.2 to 96.5% of reads were assigned to genes, 2.5 to 2.8% were unassigned because of multimapping, and 0.5 to 0.7% had no feature. Unique means a read matched one spot in the genome. Multimapping means it matched multiple places equally well, like repeats. Unmapped means it could not align to the reference. No feature means it mapped to the genome outside any annotated gene. Nothing here is a red flag because the numbers are high and consistent across every sample. A red flag would be low unique mapping, a lot of unmapped or no-feature reads from contamination or a wrong reference, or one sample looking very different from the rest.
 
 
 ### 3. Look at your PCA or sample-distance plot. Do the samples group by treatment? If a replicate misbehaves in an RNASeq analysis, what would you do about it in a real project and what are the consequences of dropping it?
 
-Answer:
+Answer: Yes, the samples group cleanly by treatment. On the PCA plot, PC1 explains 95% of the variance and separates 0h from 3h, and the heatmap also clusters the replicates by time point. Col_0h_rep1 sits a bit higher on PC2, but PC2 is only 4% of the variance, so it is not an outlier. If a replicate misbehaved in a real project, I would check its QC, mapping stats, and sample labels first to look for a clear mistake like a sample swap or failed library. Dropping one of three replicates leaves only two, which makes the variance estimate less reliable, reduces how many significant genes we can detect, and risks biasing the results if the difference was real biology.
 
 
 ### 4. Counting reads per gene requires an annotation. Name one specific way your annotation choice (its completeness, how it handles isoforms, how reads on feature boundaries are assigned) could change which genes come out significant.
 
-Answer:
+Answer: We counted reads across the whole gene using `-t gene`, which includes introns. If a gene has long introns or extra unspliced RNA under cold stress, those intronic reads get counted and can change its fold change or push it past the significance cutoff. Counting only exons with `-t exon` would leave those reads out and could change which genes come out significant.
 
 
 ## Directory structure
